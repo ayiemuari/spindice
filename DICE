@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Roll Dice Challenge</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:linear-gradient(135deg,#4CAF50,#2196F3);
+    color:white;
+    text-align:center;
+}
+
+.container{
+    max-width:500px;
+    margin:auto;
+    padding:30px;
+}
+
+h1{
+    font-size:2em;
+}
+
+#dice{
+    font-size:120px;
+    margin:20px;
+    transition:0.15s;
+}
+
+button{
+    background:#ff9800;
+    border:none;
+    color:white;
+    padding:18px 35px;
+    font-size:22px;
+    border-radius:15px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#fb8c00;
+}
+
+.result{
+    font-size:28px;
+    margin-top:20px;
+    font-weight:bold;
+}
+
+.card{
+    background:white;
+    color:#333;
+    border-radius:15px;
+    padding:15px;
+    margin-top:25px;
+}
+
+.history{
+    text-align:left;
+}
+
+.confetti{
+    position:fixed;
+    width:10px;
+    height:10px;
+    top:-20px;
+    animation:fall 3s linear forwards;
+}
+
+@keyframes fall{
+from{transform:translateY(0) rotate(0deg);}
+to{transform:translateY(110vh) rotate(720deg);}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎲 Roll Dice Challenge</h1>
+
+<div id="dice">🎲</div>
+
+<button onclick="rollDice()">ROLL DICE</button>
+
+<div class="result" id="result">
+Tekan butang untuk mula
+</div>
+
+<div class="card">
+
+<h3>Arahan</h3>
+
+<div id="station">
+Roll dahulu untuk mengetahui stesen anda.
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Sejarah Balingan</h3>
+
+<div id="history" class="history">
+Belum ada.
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const diceEmoji=["⚀","⚁","⚂","⚃","⚄","⚅"];
+
+let history=[];
+
+function playSound(){
+
+const ctx=new(window.AudioContext||window.webkitAudioContext)();
+
+const osc=ctx.createOscillator();
+
+osc.type="triangle";
+
+osc.frequency.value=500;
+
+osc.connect(ctx.destination);
+
+osc.start();
+
+osc.stop(ctx.currentTime+0.1);
+
+}
+
+function confetti(){
+
+for(let i=0;i<120;i++){
+
+let c=document.createElement("div");
+
+c.className="confetti";
+
+c.style.left=Math.random()*100+"vw";
+
+c.style.background="hsl("+Math.random()*360+",100%,50%)";
+
+c.style.animationDuration=(2+Math.random()*2)+"s";
+
+document.body.appendChild(c);
+
+setTimeout(()=>c.remove(),4000);
+
+}
+
+}
+
+function stationText(n){
+
+switch(n){
+
+case 1:return "➡ Pergi ke STESEN 1";
+
+case 2:return "➡ Pergi ke STESEN 2";
+
+case 3:return "➡ Pergi ke STESEN 3";
+
+case 4:return "➡ Pergi ke STESEN 4";
+
+case 5:return "➡ Pergi ke STESEN 5";
+
+case 6:return "⭐ BONUS! Pergi ke STESEN BONUS";
+
+}
+
+}
+
+function rollDice(){
+
+playSound();
+
+let spin=0;
+
+let animation=setInterval(()=>{
+
+let r=Math.floor(Math.random()*6);
+
+dice.innerHTML=diceEmoji[r];
+
+spin++;
+
+if(spin>18){
+
+clearInterval(animation);
+
+let value=Math.floor(Math.random()*6)+1;
+
+dice.innerHTML=diceEmoji[value-1];
+
+result.innerHTML="Anda mendapat <b>"+value+"</b>";
+
+station.innerHTML=stationText(value);
+
+history.unshift("🎲 "+value);
+
+history=history.slice(0,10);
+
+historyDiv();
+
+if(value==6){
+
+confetti();
+
+}
+
+}
+
+},80);
+
+}
+
+function historyDiv(){
+
+document.getElementById("history").innerHTML=history.join("<br>");
+
+}
+
+</script>
+
+</body>
+</html>
